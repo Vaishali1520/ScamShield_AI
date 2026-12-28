@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import result_panel, loading_overlay, model_banner %}
+{% block title %}Message Scanner{% endblock %}
+{% block heading %}Message Scanner{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Check a suspicious message</h2>
+  <p class="hint">Paste an SMS, WhatsApp or email text in English, Hindi (हिन्दी) or mixed Hindi-English. It is analysed by a real AI model. The message text is not saved. Example: "आपका KYC अपडेट करें, तुरंत क्लिक करें".</p>
+  {{ model_banner("the message AI model", "message") }}
+  <form id="scan-form" data-model="message" data-endpoint="{{ url_for('api_scan_message') }}" data-kind="json" data-field="text" novalidate>
+    <label for="text-input">Message text</label>
+    <textarea id="text-input" name="text" rows="8" maxlength="{{ max_chars }}" lang="hi" placeholder="Paste the message here... / संदेश यहाँ पेस्ट करें..." required></textarea>
+    <div class="field-foot"><span id="char-count">0 / {{ max_chars }}</span></div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" id="analyze-btn">Analyze</button>
+      <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+    </div>
+  </form>
+  {{ loading_overlay() }}
+</section>
+{{ result_panel() }}
+{% endblock %}

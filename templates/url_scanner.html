@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import result_panel, loading_overlay, model_banner %}
+{% block title %}URL Scanner{% endblock %}
+{% block heading %}URL Scanner{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Check a suspicious link</h2>
+  <p class="hint">The link is classified as text by a real AI model. ScamShield AI never opens or visits it. <strong>URL classification is not a guarantee of safety.</strong> Only the domain is saved in your history.</p>
+  {{ model_banner("the URL AI model", "url") }}
+  <form id="scan-form" data-model="url" data-endpoint="{{ url_for('api_scan_url') }}" data-kind="json" data-field="url" novalidate>
+    <label for="url-input">URL</label>
+    <input id="url-input" name="url" type="text" maxlength="{{ max_chars }}" placeholder="https://example.com/login" autocomplete="off" required>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" id="analyze-btn">Analyze</button>
+      <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+    </div>
+  </form>
+  {{ loading_overlay() }}
+</section>
+{{ result_panel() }}
+{% endblock %}

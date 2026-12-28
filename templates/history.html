@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import badge, icon with context %}
+{% block title %}Scan History{% endblock %}
+{% block heading %}Scan History{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="get" action="{{ url_for('history') }}" class="filters history-filters" role="search">
+    <div class="filter-search">
+      <label for="f-search">Search history</label>
+      <input id="f-search" type="text" name="q" value="{{ f_search }}" maxlength="100" autocomplete="off"
+             placeholder="Scan ID, type, domain, result or model...">
+    </div>
+    <div><label for="f-type">Scan type</label>
+      <select id="f-type" name="type">
+        <option value="">All types</option>
+        {% for k, v in type_labels.items() %}<option value="{{ k }}" {% if f_type == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select></div>
+    <div><label for="f-verdict">Detection result</label>
+      <select id="f-verdict" name="verdict">
+        <option value="">All results</option>
+        {% for k, v in verdict_labels.items() %}<option value="{{ k }}" {% if f_verdict == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select></div>
+    <button class="btn btn-primary" type="submit">{{ icon('search') }}<span>Search / Filter</span></button>
+    <a class="btn btn-ghost" href="{{ url_for('history') }}">Reset</a>
+  </form>
+
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="history-table">
+      <thead><tr><th>Scan ID</th><th>Scan type</th><th>Input</th><th>Detection result</th><th>Confidence score</th><th>Date and time</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="cell-id"><a href="{{ url_for('scan_detail', scan_id=r.id) }}">#{{ r.id }}</a></td>
+          <td>{{ type_labels[r.scan_type] }}</td>
+          <td class="cell-input"><a class="cell-link" href="{{ url_for('scan_detail', scan_id=r.id) }}">{{ r.input_text[:120] }}{% if r.input_text|length > 120 %}...{% endif %}</a></td>
+          <td>{{ badge(r.verdict) }}{% if r.is_demo %}<span class="demo-chip">demo</span>{% endif %}</td>
+          <td>{% if r.confidence is not none %}{{ "%.1f"|format(r.confidence * 100) }}%{% if r.model_prediction %} <span class="demo-chip">{{ r.model_prediction }}</span>{% endif %}{% else %}-{% endif %}</td>
+          <td><time class="localtime" datetime="{{ r.created_at }}">{{ r.created_at }}</time></td>
+          <td class="cell-actions">
+            <div class="row-actions">
+              <a class="btn btn-ghost btn-small" href="{{ url_for('scan_detail', scan_id=r.id) }}" aria-label="View scan #{{ r.id }}">{{ icon('eye') }}<span>View</span></a>
+              <form method="post" action="{{ url_for('history_delete', scan_id=r.id) }}" class="delete-scan-form" data-scan-id="{{ r.id }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('history', page=page, type=f_type or None, verdict=f_verdict or None, q=f_search or None) }}">
+                <button type="submit" class="btn btn-danger btn-small" aria-label="Delete scan #{{ r.id }}">{{ icon('trash') }}<span>Delete</span></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span>{{ total }} scan(s) &middot; page {{ page }} of {{ pages }}</span>
+    <div class="btn-row">
+      {% if page > 1 %}<a class="btn btn-ghost" href="{{ url_for('history', page=page-1, type=f_type or None, verdict=f_verdict or None, q=f_search or None) }}">&larr; Previous</a>{% endif %}
+      {% if page < pages %}<a class="btn btn-ghost" href="{{ url_for('history', page=page+1, type=f_type or None, verdict=f_verdict or None, q=f_search or None) }}">Next &rarr;</a>{% endif %}
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('history_clear') }}" id="clear-history-form" class="danger-zone">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-danger">{{ icon('trash') }}<span>Clear all history</span></button>
+    <span class="hint small danger-hint">Deletes every scan record, including any hidden by the current search or filters. A confirmation is asked first.</span>
+  </form>
+  {% else %}
+  <p class="empty">No scans found. {% if f_type or f_verdict or f_search %}Try changing or resetting the search and filters.{% else %}Your scans will be listed here.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

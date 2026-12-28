@@ -1,0 +1,29 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Test and coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local secrets, database and generated files (never commit these)
+.env
+instance/*
+!instance/.gitkeep
+
+# Downloaded AI / OCR model caches (large files)
+model_cache/
+
+# Logs
+*.log
+
+# Editors and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import icon, result_panel, loading_overlay, model_banner %}
+{% block title %}QR Scanner{% endblock %}
+{% block heading %}QR Scanner{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Upload a QR code image</h2>
+  <p class="hint">PNG, JPG/JPEG or WEBP, up to 5 MB. QR codes are decoded with OpenCV and pyzbar (several QR codes in one image are supported). A link is analysed by the URL model and normal text by the message model - the link is never opened. The image is not stored.</p>
+  <div id="engine-status" class="engine-status" data-kind="qr" hidden aria-live="polite"></div>
+  {{ model_banner("the message and URL AI models", "message,url") }}
+  <form id="scan-form" data-kind="qr" data-model="message,url" data-endpoint="{{ url_for('api_scan_qr') }}" novalidate>
+    <label class="dropzone" for="file-input">
+      {{ icon('upload') }}<span id="file-name">Choose a QR code image or drop it here</span>
+    </label>
+    <input id="file-input" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+    <div class="preview" id="preview" hidden><img id="preview-img" alt="Selected QR image preview"></div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" id="analyze-btn">Scan QR code</button>
+      <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+    </div>
+  </form>
+  {{ loading_overlay() }}
+</section>
+{{ result_panel() }}
+{% endblock %}

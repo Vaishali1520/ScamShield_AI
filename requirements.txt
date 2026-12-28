@@ -1,0 +1,15 @@
+Flask>=3.0,<4.0
+Pillow>=10.0
+# AI models (CPU inference)
+transformers>=4.40
+torch>=2.2
+sentencepiece>=0.2
+# Screenshot OCR and QR code detection
+pytesseract>=0.3.10
+opencv-python-headless>=4.8
+pyzbar>=0.1.9
+easyocr>=1.7.1
+# Only used by tests/make_sample_images.py to generate the safe sample QR images
+qrcode[pil]>=7.4
+# Automated tests (pytest runs the existing unittest-style tests too)
+pytest>=8.0

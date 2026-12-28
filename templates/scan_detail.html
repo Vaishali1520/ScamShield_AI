@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import icon with context %}
+{% block title %}Scan #{{ scan.id }}{% endblock %}
+{% block heading %}Scan Details{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('history') }}">{{ icon('back') }}<span>Back to Scan History</span></a>
+
+<section class="card result-card v-{{ scan.verdict }}">
+  <span class="demo-tag static-tag {{ 'ai-tag' if not scan.is_demo else '' }}">{{ 'AI MODEL RESULT' if not scan.is_demo else 'DEMO RESULT' }}</span>
+  <div class="result-head">
+    <span class="badge badge-{{ scan.verdict }}">{{ verdict_labels.get(scan.verdict, scan.verdict) }}</span>
+    <h3>Scan #{{ scan.id }} &middot; {{ scan.summary }}</h3>
+  </div>
+
+  {% if scan.model_prediction or scan.confidence is not none %}
+  <div class="model-box">
+    <div class="conf-row"><span>Original AI model prediction</span><strong>{{ scan.model_prediction or '-' }}</strong></div>
+    {% if scan.confidence is not none %}
+    <div class="conf-row"><span>Confidence score</span><strong>{{ "%.1f"|format(scan.confidence * 100) }}%</strong></div>
+    <progress max="100" value="{{ '%.1f'|format(scan.confidence * 100) }}"></progress>
+    {% endif %}
+    {% if details.get('explanation') %}<p class="explanation">{{ details.get('explanation') }}</p>{% endif %}
+    {% if scan.model_id %}<p class="hint small">Model: {{ scan.model_id }}</p>{% endif %}
+  </div>
+  {% elif details.get('explanation') %}
+  <p class="explanation">{{ details.get('explanation') }}</p>
+  {% endif %}
+
+  {% if indicators or indicators_note %}
+  <h4>Important suspicious indicators</h4>
+  {% if indicators %}
+  <ul class="reason-list">{% for ind in indicators %}<li>{{ ind }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="hint small">No extra suspicious indicators were found by the simple checks. This does not guarantee safety.</p>
+  {% endif %}
+  {% if indicators_note %}<p class="hint small">{{ indicators_note }}</p>{% endif %}
+  {% endif %}
+
+  <div class="action-box act-{{ scan.verdict }}">
+    <h4><span class="action-icon">&#9873;</span> Recommended safety action</h4>
+    <p>{{ guide.action }}</p>
+    {% if guide.steps %}<ul class="plain-list">{% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}</ul>{% endif %}
+    <p class="hint small">{{ guide.note }}</p>
+  </div>
+
+  {% if analyses %}
+  <h4>Separate analyses ({{ analyses|length }})</h4>
+  <div class="analyses">
+    {% for a in analyses %}
+    <div class="analysis-card a-{{ a.get('verdict', 'not_analyzed') }}">
+      <div class="analysis-head">
+        <span class="type-chip {{ 'chip-url' if a.get('content_type') == 'url' else 'chip-text' }}">{{ 'LINK' if a.get('content_type') == 'url' else 'TEXT' }}</span>
+        <span class="badge badge-{{ a.get('verdict', 'not_analyzed') }}">{{ verdict_labels.get(a.get('verdict'), a.get('label') or 'Not analysed') }}</span>
+      </div>
+      {% if a.get('analyzed') %}
+        {% if a.get('model_prediction') %}<p class="analysis-model">Model prediction: {{ a.get('model_prediction') }}{% if a.get('model_id') %} ({{ a.get('model_id') }}){% endif %}</p>{% endif %}
+        {% if a.get('confidence') is not none %}
+        <div class="conf-row"><span>Confidence</span><strong>{{ "%.1f"|format(a.get('confidence') * 100) }}%</strong></div>
+        <progress max="100" value="{{ '%.1f'|format(a.get('confidence') * 100) }}"></progress>
+        {% endif %}
+        {% if a.get('explanation') %}<p class="explanation">{{ a.get('explanation') }}</p>{% endif %}
+      {% endif %}
+      {% if a.get('reasons') %}
+      <ul class="reason-list">{% for reason in a.get('reasons') %}{% if reason is string %}<li>{{ reason }}</li>{% endif %}{% endfor %}</ul>
+      {% endif %}
+      <dl class="meta-list">
+        {% if a.get('language') %}<dt>Detected script</dt><dd>{{ a.get('language') }}</dd>{% endif %}
+        {% if a.get('domain') %}<dt>Domain</dt><dd>{{ a.get('domain') }}</dd>{% endif %}
+        {% if a.get('content_type') == 'url' and a.get('url_opened') == false %}<dt>Link opened?</dt><dd>No - never opened</dd>{% endif %}
+        {% for k, v in (a.get('probabilities') or {}).items() %}{% if v is number %}<dt>Probability: {{ k }}</dt><dd>{{ "%.1f"|format(v * 100) }}%</dd>{% endif %}{% endfor %}
+      </dl>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h4>Scan details</h4>
+  <dl class="meta-list">
+    <dt>Scan ID</dt><dd>#{{ scan.id }}</dd>
+    <dt>Scan type</dt><dd>{{ type_labels.get(scan.scan_type, scan.scan_type) }}</dd>
+    {% if scan.input_text and scan.input_text != scan.summary and scan.input_text != details.get('domain') %}
+    <dt>Stored input label</dt><dd>{{ scan.input_text }}</dd>
+    {% endif %}
+    <dt>Detection result</dt><dd>{{ verdict_labels.get(scan.verdict, scan.verdict) }}</dd>
+    {% if scan.model_prediction %}<dt>Original AI model prediction</dt><dd>{{ scan.model_prediction }}</dd>{% endif %}
+    {% if scan.model_id %}<dt>AI model</dt><dd>{{ scan.model_id }}</dd>{% endif %}
+    {% if scan.confidence is not none %}<dt>Confidence score</dt><dd>{{ "%.1f"|format(scan.confidence * 100) }}%</dd>{% endif %}
+    {% if details.get('language') %}<dt>Detected script</dt><dd>{{ details.get('language') }}</dd>{% endif %}
+    {% if details.get('domain') %}<dt>Domain</dt><dd>{{ details.get('domain') }}</dd>{% endif %}
+    {% if details.get('url_opened') == false %}<dt>Link opened?</dt><dd>No - never opened</dd>{% endif %}
+    {% if probabilities %}
+    <dt>Stored model probabilities</dt><dd>{% for k, v in probabilities.items() %}{% if v is number %}{{ k }}: {{ "%.1f"|format(v * 100) }}%{% if not loop.last %}, {% endif %}{% endif %}{% endfor %}</dd>
+    {% endif %}
+    {% if ocr %}
+      {% if ocr.get('engine_used') %}<dt>OCR engine</dt><dd>{{ ocr.get('engine_used') }}</dd>{% endif %}
+      {% if ocr.get('languages_used') %}<dt>OCR languages</dt><dd>{{ ocr.get('languages_used')|join(', ') }}</dd>{% endif %}
+      {% if ocr.get('languages_missing') %}<dt>OCR languages missing</dt><dd>{{ ocr.get('languages_missing')|join(', ') }}</dd>{% endif %}
+    {% endif %}
+    {% if qr %}
+      <dt>QR codes detected</dt><dd>{{ qr.get('count', 0) }}</dd>
+      {% if qr.get('backends_used') %}<dt>QR decoders used</dt><dd>{{ qr.get('backends_used')|join(', ') }}</dd>{% endif %}
+    {% endif %}
+    <dt>Date and time</dt><dd><time class="localtime" datetime="{{ scan.created_at }}">{{ scan.created_at }}</time></dd>
+  </dl>
+
+  {% if notes %}
+  <h4>Notes</h4>
+  <ul class="reason-list">{% for note in notes %}<li>{{ note }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <p class="hint small storage-note">Privacy: only minimal, non-personal details are stored for this scan. Images, message text, OCR text and QR payloads are not saved in history.</p>
+
+  <div class="btn-row detail-actions">
+    <a class="btn btn-ghost" href="{{ url_for('history') }}">{{ icon('back') }}<span>Back to history</span></a>
+    <form method="post" action="{{ url_for('history_delete', scan_id=scan.id) }}" class="delete-scan-form" data-scan-id="{{ scan.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('history') }}">
+      <button type="submit" class="btn btn-danger">{{ icon('trash') }}<span>Delete this scan</span></button>
+    </form>
+  </div>
+</section>
+{% endblock %}

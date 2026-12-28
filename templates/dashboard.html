@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import badge, icon with context %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block vendor_scripts %}<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>{% endblock %}
+{% block content %}
+<div id="dashboard-data" data-stats='{{ stats_json }}' hidden></div>
+
+<div class="dash-head">
+  <h2 class="section-title">Detection results</h2>
+  <span class="dash-updated" id="dash-updated" aria-live="polite">Live from your local database</span>
+</div>
+<section class="stat-grid" aria-label="Detection result statistics">
+  <div class="card stat"><span class="stat-label">Total Scans</span><span class="stat-value" id="stat-total">{{ stats.total }}</span></div>
+  <div class="card stat stat-safe"><span class="stat-label">Likely Safe Scans</span><span class="stat-value" id="stat-safe">{{ stats.safe }}</span></div>
+  <div class="card stat stat-warn"><span class="stat-label">Suspicious Scans</span><span class="stat-value" id="stat-suspicious">{{ stats.suspicious }}</span></div>
+  <div class="card stat stat-danger"><span class="stat-label">Potential Scam Scans</span><span class="stat-value" id="stat-scam">{{ stats.scam }}</span></div>
+</section>
+<p class="hint small" id="not-analyzed-note"{% if not stats.not_analyzed %} hidden{% endif %}>
+  Not analysed: <strong id="stat-not-analyzed">{{ stats.not_analyzed }}</strong> scan(s) could not be analysed (for example an image with no readable QR code).
+</p>
+
+<h2 class="section-title">Scans by type</h2>
+<section class="stat-grid" aria-label="Scan type statistics">
+  <a class="card stat stat-link stat-type-message" href="{{ url_for('history', type='message') }}">
+    <span class="stat-label">{{ icon('message') }} Message Scans</span>
+    <span class="stat-value" id="stat-message">{{ stats.by_type.message }}</span>
+  </a>
+  <a class="card stat stat-link stat-type-url" href="{{ url_for('history', type='url') }}">
+    <span class="stat-label">{{ icon('link') }} URL Scans</span>
+    <span class="stat-value" id="stat-url">{{ stats.by_type.url }}</span>
+  </a>
+  <a class="card stat stat-link stat-type-screenshot" href="{{ url_for('history', type='screenshot') }}">
+    <span class="stat-label">{{ icon('image') }} Screenshot Scans</span>
+    <span class="stat-value" id="stat-screenshot">{{ stats.by_type.screenshot }}</span>
+  </a>
+  <a class="card stat stat-link stat-type-qr" href="{{ url_for('history', type='qr') }}">
+    <span class="stat-label">{{ icon('qr') }} QR Code Scans</span>
+    <span class="stat-value" id="stat-qr">{{ stats.by_type.qr }}</span>
+  </a>
+</section>
+<p class="hint">All counts come from your own local SQLite database and update automatically when a new scan is saved. Every scanner uses real AI models (screenshots are read with OCR and QR codes are decoded locally first) and results can be wrong.</p>
+
+<section class="two-col chart-grid">
+  <div class="card chart-card">
+    <h2>Detection Result Distribution</h2>
+    <p class="empty chart-empty" id="chart-results-empty"{% if stats.total %} hidden{% endif %}>No scans yet. Run a scan and the chart will appear here.</p>
+    <div class="chart-canvas" id="chart-results-wrap"{% if not stats.total %} hidden{% endif %}>
+      <canvas id="chart-results" role="img" aria-label="Detection result distribution chart: Likely Safe, Suspicious and Potential Scam"></canvas>
+    </div>
+  </div>
+  <div class="card chart-card">
+    <h2>Scan Type Distribution</h2>
+    <p class="empty chart-empty" id="chart-types-empty"{% if stats.total %} hidden{% endif %}>No scans yet. Run a scan and the chart will appear here.</p>
+    <div class="chart-canvas" id="chart-types-wrap"{% if not stats.total %} hidden{% endif %}>
+      <canvas id="chart-types" role="img" aria-label="Scan type distribution chart: Message, URL, Screenshot and QR Code"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="card chart-card">
+  <h2>Daily Scanning Activity</h2>
+  <p class="hint small">Number of scans saved each day over the last 7 days, from your local database.</p>
+  <div class="chart-canvas chart-canvas-wide" id="chart-daily-wrap">
+    <canvas id="chart-daily" role="img" aria-label="Daily scanning activity bar chart for the last 7 days"></canvas>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Recent activity</h2>
+  {% if recent %}
+  <ul class="activity">
+    {% for r in recent %}
+    <li>
+      <div class="act-main"><a class="act-link" href="{{ url_for('scan_detail', scan_id=r.id) }}">{{ type_labels[r.scan_type] }} #{{ r.id }}</a>
+        <span class="act-text">{{ r.input_text[:90] }}{% if r.input_text|length > 90 %}...{% endif %}</span></div>
+      <div class="act-side">{{ badge(r.verdict) }}<time class="localtime" datetime="{{ r.created_at }}">{{ r.created_at }}</time></div>
+    </li>
+    {% endfor %}
+  </ul>
+  <a href="{{ url_for('history') }}" class="link">View full history &rarr;</a>
+  {% else %}
+  <p class="empty">No activity yet. Try the Message Scanner, URL Scanner, Screenshot Scanner or QR Scanner to get started.</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{{ url_for('message_scanner') }}">Scan a message</a>
+    <a class="btn btn-ghost" href="{{ url_for('url_scanner') }}">Scan a URL</a>
+    <a class="btn btn-ghost" href="{{ url_for('screenshot_scanner') }}">Scan a screenshot</a>
+    <a class="btn btn-ghost" href="{{ url_for('qr_scanner') }}">Scan a QR code</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

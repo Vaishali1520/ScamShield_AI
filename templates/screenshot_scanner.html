@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import icon, result_panel, loading_overlay, model_banner %}
+{% block title %}Screenshot Scanner{% endblock %}
+{% block heading %}Screenshot Scanner{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Upload a screenshot</h2>
+  <p class="hint">PNG, JPG/JPEG or WEBP, up to 5 MB. Text is extracted with OCR in English, Hindi (हिन्दी) or mixed Hindi-English, then analysed by the real AI message model. Links found in the text are checked separately by the URL model. The image is not stored.</p>
+  <div id="engine-status" class="engine-status" data-kind="ocr" hidden aria-live="polite"></div>
+  {{ model_banner("the message and URL AI models", "message,url") }}
+  <form id="scan-form" data-kind="screenshot" data-model="message,url"
+        data-extract-endpoint="{{ url_for('api_ocr_extract') }}"
+        data-scan-endpoint="{{ url_for('api_scan_screenshot') }}" novalidate>
+    <label class="dropzone" for="file-input">
+      {{ icon('upload') }}<span id="file-name">Choose an image or drop it here</span>
+    </label>
+    <input id="file-input" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+    <div class="preview" id="preview" hidden><img id="preview-img" alt="Selected screenshot preview"></div>
+    <div class="form-row">
+      <div>
+        <label for="ocr-engine">OCR engine</label>
+        <select id="ocr-engine" name="engine">
+          <option value="auto" {% if not default_ocr_engine or default_ocr_engine == 'auto' %}selected{% endif %}>Auto (Tesseract first, then EasyOCR)</option>
+          <option value="tesseract" {% if default_ocr_engine == 'tesseract' %}selected{% endif %}>Tesseract OCR</option>
+          <option value="easyocr" {% if default_ocr_engine == 'easyocr' %}selected{% endif %}>EasyOCR</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" id="extract-btn">Extract text (OCR)</button>
+      <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+    </div>
+  </form>
+
+  <div id="ocr-review" class="ocr-review" hidden>
+    <h3>Step 2: review the extracted text</h3>
+    <p id="ocr-meta" class="hint small"></p>
+    <label for="ocr-text">Extracted text (correct any OCR mistakes before scanning)</label>
+    <textarea id="ocr-text" rows="8" maxlength="{{ max_chars }}" lang="hi" placeholder="Extracted text appears here..."></textarea>
+    <div class="field-foot"><span id="ocr-char-count">0 / {{ max_chars }}</span></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="scan-text-btn">Scan extracted text</button>
+    </div>
+  </div>
+  {{ loading_overlay() }}
+</section>
+{{ result_panel() }}
+{% endblock %}

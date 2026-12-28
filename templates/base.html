@@ -1,0 +1,54 @@
+{% from 'partials/_macros.html' import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}ScamShield AI{% endblock %} | ScamShield AI</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="40" height="40">
+        <span><strong>ScamShield</strong> AI<small>Detect. Verify. Stay Protected.</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        {% for endpoint, label, ic in nav_pages %}
+        <a href="{{ url_for(endpoint) }}" class="nav-link {% if current_endpoint == endpoint %}active{% endif %}">
+          {{ icon(ic) }}<span>{{ label }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-foot">Phase 5 &middot; Final build<br>Messages, URLs, screenshots, QR codes</div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">{{ icon('menu') }}</button>
+        <h1 class="page-title">{% block heading %}{% endblock %}</h1>
+        <span class="phase-pill">Phase 5</span>
+      </header>
+      <div class="demo-banner">
+        <strong>Note:</strong> Message, URL, Screenshot and QR scanners use real AI models. Screenshots are read with OCR (Tesseract / EasyOCR) and QR codes are decoded locally; the extracted content is analysed by the models and links are never opened. Every scan is saved to your local database and shown on the Dashboard and Scan History.
+      </div>
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ 'success' if cat == 'success' else 'error' }}" role="alert">{{ msg }}</div>
+          {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="footer">ScamShield AI &middot; Internship project &middot; Submitted links and QR codes are never opened.</footer>
+    </div>
+  </div>
+  {% block vendor_scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

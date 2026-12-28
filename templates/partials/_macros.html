@@ -1,0 +1,74 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+{%- if name == 'grid' %}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+{%- elif name == 'message' %}<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>
+{%- elif name == 'link' %}<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>
+{%- elif name == 'image' %}<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>
+{%- elif name == 'qr' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/>
+{%- elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{%- elif name == 'info' %}<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+{%- elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{%- elif name == 'upload' %}<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+{%- elif name == 'search' %}<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>
+{%- elif name == 'trash' %}<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>
+{%- elif name == 'eye' %}<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>
+{%- elif name == 'shield' %}<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>
+{%- elif name == 'back' %}<path d="M19 12H5M11 6l-6 6 6 6"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{% macro badge(verdict) -%}
+<span class="badge badge-{{ verdict }}">{{ verdict_labels.get(verdict, verdict) }}</span>
+{%- endmacro %}
+
+{% macro result_panel() %}
+<section id="result-panel" class="result-panel" hidden aria-live="polite">
+  <div class="card result-card">
+    <div id="demo-tag" class="demo-tag" hidden>DEMO RESULT</div>
+    <div id="ai-tag" class="demo-tag ai-tag" hidden>AI MODEL RESULT</div>
+    <div class="result-head">
+      <span id="result-badge" class="badge"></span>
+      <h3 id="result-label"></h3>
+    </div>
+    <div id="result-image" class="result-image" hidden>
+      <h4>Original image</h4>
+      <img id="result-image-el" alt="Uploaded image that was analysed">
+    </div>
+    <div id="result-model" class="model-box" hidden>
+      <div class="conf-row"><span>Confidence</span><strong id="result-confidence-text"></strong></div>
+      <progress id="result-confidence" max="100" value="0"></progress>
+      <p id="result-explanation" class="explanation"></p>
+    </div>
+    <p id="result-notice" class="notice-text"></p>
+    <h4 id="result-analyses-title" hidden>Separate analyses</h4>
+    <div id="result-analyses" class="analyses" hidden></div>
+    <h4 id="result-reasons-title">Details</h4>
+    <p id="result-reasons-note" class="hint small" hidden></p>
+    <ul id="result-reasons" class="reason-list"></ul>
+    <dl id="result-meta" class="meta-list"></dl>
+    <div id="result-action" class="action-box" hidden>
+      <h4><span class="action-icon">&#9873;</span> Recommended safety action</h4>
+      <p id="result-action-text"></p>
+      <ul id="result-action-steps" class="plain-list"></ul>
+      <p id="result-action-note" class="hint small"></p>
+    </div>
+    <div id="result-extracted" class="extracted" hidden>
+      <h4 id="result-extracted-title">Extracted content preview</h4>
+      <pre id="result-extracted-text"></pre>
+    </div>
+  </div>
+</section>
+<div id="error-box" class="alert alert-error" role="alert" hidden></div>
+{% endmacro %}
+
+{% macro model_banner(title, models='') %}
+<div class="model-status" data-models="{{ models }}" hidden>
+  <span class="spinner model-spinner"></span>
+  <span class="model-status-text">Checking {{ title }}...</span>
+  <button type="button" class="btn btn-ghost model-retry" hidden>Try again</button>
+</div>
+{% endmacro %}
+
+{% macro loading_overlay() %}
+<div id="loading" class="loading" hidden><span class="spinner"></span><span id="loading-text">Analysing, please wait...</span></div>
+{% endmacro %}

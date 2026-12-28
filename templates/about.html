@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}About Project{% endblock %}
+{% block heading %}About Project{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>ScamShield AI</h2>
+  <p><strong>AI-Based Multilingual Scam Message and Malicious URL Detection System.</strong></p>
+  <p>ScamShield AI helps people check suspicious SMS, WhatsApp and email messages (English and Hindi), web links, screenshots and QR codes before they trust them. This internship project is built in phases. Phase 1 delivered the working foundation (pages, database, validation), Phase 2 added real AI models for messages and URLs, Phase 3 added OCR for screenshots and QR code decoding, and Phase 4 completes the dashboard, Chart.js analytics, full scan history (search, filters, details, delete) and the recommended safety actions. Phase 5 finalized the project with a security review, automated tests, performance improvements, responsive polish and complete documentation.</p>
+</section>
+<section class="card">
+  <h2>Honest status of the detection engines</h2>
+  <ul class="plain-list">
+    <li><strong>Message Scanner</strong> uses the Hugging Face model <code>Horizon-Labs/phishing-scam-detector-base</code> (fraud, spam, legitimate).</li>
+    <li><strong>URL Scanner</strong> uses <code>songhieng/TinyBERT-URL-Detection-1.0</code> (legitimate, phishing). Submitted links are never opened.</li>
+    <li><strong>Screenshot Scanner</strong> extracts text with OCR: <strong>Tesseract OCR</strong> (English <code>eng</code> + Hindi <code>hin</code>) and/or <strong>EasyOCR</strong> (<code>en</code> + <code>hi</code>), after OpenCV image preprocessing. The extracted text is shown for review and can be corrected before it is analysed by the message and URL models. If an OCR engine or its language data is missing, the page says so instead of pretending OCR worked.</li>
+    <li><strong>QR Scanner</strong> decodes QR codes locally with <strong>OpenCV QRCodeDetector</strong> and <strong>pyzbar</strong> (several QR codes per image are supported). A decoded link goes to the URL model, normal text goes to the message model, and when both are present they are analysed separately. Links are never opened automatically.</li>
+  </ul>
+  <p>Confidence values are the models' own probabilities. OCR can misread characters and AI models can be wrong, so every result is a warning signal and never a guarantee of safety. The recommended safety action shown with each result is fixed, general advice chosen from the final category and content type - it is clearly labelled as not being produced by the AI model.</p>
+</section>
+<section class="two-col">
+  <div class="card"><h2>Features</h2>
+    <ul class="plain-list">
+      <li>Dashboard with live statistics from the local database (total scans, each detection result and each scan type)</li>
+      <li>Chart.js charts: detection result distribution, scan type distribution and daily scanning activity, refreshed automatically</li>
+      <li>Message Scanner: real AI model, English, Hindi and mixed input</li>
+      <li>URL Scanner: real AI model, links are never opened</li>
+      <li>Screenshot Scanner: drag and drop, image preview, OCR with review before scanning</li>
+      <li>QR Scanner: drag and drop, multi-QR detection, automatic URL or text analysis</li>
+      <li>Detection result explanation: final category, AI model prediction, confidence, suspicious indicators and a recommended safety action</li>
+      <li>Scan History with search, type and result filters, pagination, a details page for every scan, single-record delete and clear-all (images, OCR text and QR payloads are not stored)</li>
+      <li>Input validation, loading indicators and clear error messages</li>
+    </ul></div>
+  <div class="card"><h2>Technology used</h2>
+    <ul class="plain-list">
+      <li>Python and Flask</li>
+      <li>SQLite database</li>
+      <li>HTML5, CSS3 and vanilla JavaScript (no framework needed)</li>
+      <li>Chart.js (bundled locally) for the dashboard charts</li>
+      <li>Hugging Face Transformers and PyTorch (CPU) for the AI models</li>
+      <li>OpenCV for image preprocessing and QR detection</li>
+      <li>Tesseract OCR (pytesseract) and EasyOCR for screenshot text extraction</li>
+      <li>pyzbar (zbar) as a second QR decoder</li>
+      <li>Pillow for image validation and fallbacks</li>
+    </ul></div>
+</section>
+<section class="card">
+  <h2>Privacy and safety</h2>
+  <ul class="plain-list">
+    <li>Uploaded images are processed locally for the scan and are not saved in the database.</li>
+    <li>Extracted OCR text and QR payloads are not stored in scan history. QR links keep only the domain; QR text keeps only its length.</li>
+    <li>Submitted links and QR links are classified as text only - ScamShield AI never opens, visits or fetches them.</li>
+    <li>OCR runs in your own Tesseract installation and/or EasyOCR models cached in the <code>model_cache/easyocr</code> folder.</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>Setup guides</h2>
+  <p>The <code>docs</code> folder contains step-by-step guides: <code>TESSERACT_SETUP.md</code> (Windows installation and Hindi language data), <code>EASYOCR_SETUP.md</code> (models and troubleshooting), <code>QR_SETUP.md</code> (pyzbar and Visual C++ Redistributable), <code>TESTING_GUIDE.md</code> (how to test every scanner with safe samples) and <code>ARCHITECTURE.md</code> (how all modules work together).</p>
+</section>
+{% endblock %}
